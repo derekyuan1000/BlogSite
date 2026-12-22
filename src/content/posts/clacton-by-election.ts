@@ -2,7 +2,7 @@ import type { Post } from "@/content/types";
 
 export const post: Post = {
   title:
-    "Anthropic vs the USA: The Release of Fable and Mythos 5, US Government shuts down the strongest AI model ever?",
+    "Could a Bin Beat Reform? The Clacton By-Election Explained",
   subtitle:
     "Reform's poll lead has vanished, the scandal won't die, and a man in a bin might finish second",
   url: "https://medium.com/@derekyuan10000/could-a-bin-beat-reform-the-clacton-by-election-explained-9d4f75365c9e?source=friends_link&sk=6b7ca54dca36dc0cdf14eb513f11a70a",
