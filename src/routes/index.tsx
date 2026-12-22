@@ -1,122 +1,115 @@
+import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Github, Linkedin, Mail, Coffee } from "lucide-react";
-import { TopNav } from "@/components/blog/TopNav";
-import { Hero } from "@/components/blog/Hero";
-import { TagSection } from "@/components/blog/TagSection";
-import { PostCard } from "@/components/blog/PostCard";
-import { allPosts, getPostsByTag } from "@/content";
+import { DotGrid } from "@/components/blog/DotGrid";
+import { NewestPost, PostList } from "@/components/blog/PostList";
+import { allPosts, getTagCounts } from "@/content";
+import { cn } from "@/lib/utils";
+
+const HOME = "https://www.derekyuan.co.uk";
+const TITLE = "Derek Yuan's blog";
+const DESCRIPTION = "Weekly posts by Derek Yuan on politics, finance, technology and chess.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Derek's Blog" },
-      {
-        name: "description",
-        content: "Redirecting static blog site for blogs",
-      },
-      { property: "og:title", content: "Derek's Blog" },
-      {
-        property: "og:description",
-        content: "Redirecting static blog site for blogs",
-      },
+      { title: TITLE },
+      { name: "description", content: DESCRIPTION },
+      { property: "og:title", content: TITLE },
+      { property: "og:description", content: DESCRIPTION },
+      { property: "og:url", content: "https://blog.derekyuan.co.uk/" },
     ],
+    links: [{ rel: "canonical", href: "https://blog.derekyuan.co.uk/" }],
   }),
   component: Index,
 });
 
+const LINKS = [
+  ["Email", "mailto:contact@derekyuan.co.uk"],
+  ["GitHub", "https://github.com/derekyuan1000"],
+  ["LinkedIn", "https://www.linkedin.com/in/derek-yuan-6900a6406/"],
+  ["Ko-fi", "https://ko-fi.com/derekyuan"],
+];
+
 function Index() {
-  const grouped = getPostsByTag();
-  const featured = allPosts.slice(0, 3);
+  const [tag, setTag] = useState<string | null>(null);
+  const [active, setActive] = useState<string | null>(null);
+
+  const topics = [{ tag: null, count: allPosts.length }, ...getTagCounts()];
+  const listed = tag ? allPosts.filter((p) => p.tags.includes(tag)) : allPosts.slice(1);
 
   return (
-    <div id="top" className="min-h-screen bg-canvas-soft text-ink antialiased">
-      <TopNav />
+    <div className="mx-auto max-w-[1168px] px-5 text-lg leading-normal sm:px-6">
+      <header className="flex flex-wrap items-center justify-between gap-x-8 py-3.5">
+        <a href={HOME} className="py-2.5 font-semibold">
+          Derek Yuan
+        </a>
+        <nav aria-label="Main" className="flex gap-5 font-medium sm:gap-8">
+          <a href={`${HOME}/#monolith`} className="py-2.5 underline-offset-[6px] hover:underline">
+            Projects
+          </a>
+          <a
+            href="/"
+            aria-current="page"
+            className="py-2.5 underline decoration-2 underline-offset-[6px]"
+          >
+            Blog
+          </a>
+          <a href={`${HOME}/#contact`} className="py-2.5 underline-offset-[6px] hover:underline">
+            Contact
+          </a>
+        </nav>
+      </header>
+
       <main>
-        <Hero />
-
-        {allPosts.length === 0 ? (
-          <section className="mx-auto max-w-3xl px-6 py-24 text-center">
-            <h2 className="text-[26px] font-bold tracking-[-0.625px] text-ink">No posts yet</h2>
-            <p className="mt-3 text-[16px] text-ink-muted">
-              Create a file in{" "}
-              <code className="rounded bg-canvas px-1.5 py-0.5">src/content/posts/</code> that
-              exports a <code className="rounded bg-canvas px-1.5 py-0.5">post</code> object —
-              title, subtitle, url, image, and tags.
+        <section className="flex flex-col gap-10 pt-8 pb-10 md:flex-row md:items-center md:justify-between md:gap-16 md:pt-14 md:pb-[72px]">
+          <div className="max-w-[580px]">
+            <h1 className="text-[52px] leading-[1.02] font-semibold tracking-[-0.04em] md:text-[68px]">
+              Blog
+            </h1>
+            <p className="mt-3.5 max-w-[24em] text-ink-secondary">
+              I post about once a week on politics, finance, technology and chess.
             </p>
-          </section>
-        ) : (
-          <>
-            <section id="all" className="mx-auto max-w-6xl px-6 pb-4 scroll-mt-24">
-              <div className="mb-8 flex items-end justify-between border-b border-hairline pb-4">
-                <h2 className="text-[26px] font-bold leading-[1.23] tracking-[-0.625px] text-ink">
-                  Featured
-                </h2>
-                <span className="text-[14px] text-ink-muted">Most recent</span>
-              </div>
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {featured.map((p) => (
-                  <PostCard key={p.slug} post={p} />
-                ))}
-              </div>
-            </section>
-
-            {grouped.map(({ tag, posts }) => (
-              <TagSection key={tag} tag={tag} posts={posts} />
-            ))}
-          </>
-        )}
-
-        <footer className="mt-20 border-t border-hairline py-10 text-center text-[14px] text-ink-faint">
-          <p className="text-[20px] font-semibold text-ink mb-4">Derek Yuan</p>
-          <div className="flex justify-center gap-6 mb-4">
-            <a
-              href="https://github.com/derekyuan1000"
-              target="_blank"
-              rel="noopener noreferrer"
-              title="GitHub"
-              className="text-ink-muted hover:text-ink transition-colors"
-            >
-              <Github size={20} />
-            </a>
-            <a
-              href="https://www.linkedin.com/in/derek-yuan-6900a6406/"
-              target="_blank"
-              rel="noopener noreferrer"
-              title="LinkedIn"
-              className="text-ink-muted hover:text-ink transition-colors"
-            >
-              <Linkedin size={20} />
-            </a>
-            <a
-              href="mailto:contact@derekyuan.co.uk"
-              title="Email"
-              className="text-ink-muted hover:text-ink transition-colors"
-            >
-              <Mail size={20} />
-            </a>
-            <a
-              href="https://ko-fi.com/derekyuan"
-              target="_blank"
-              rel="noopener noreferrer"
-              title="Ko-fi"
-              className="text-ink-muted hover:text-ink transition-colors"
-            >
-              <Coffee size={20} />
-            </a>
+            <div role="group" aria-label="Topic" className="mt-7 flex flex-wrap gap-2">
+              {topics.map((t) => (
+                <button
+                  key={t.tag ?? "All"}
+                  type="button"
+                  aria-pressed={t.tag === tag}
+                  onClick={() => setTag(t.tag)}
+                  className={cn(
+                    "min-h-11 cursor-pointer rounded-full px-[18px] text-base font-semibold",
+                    t.tag === tag ? "bg-ink text-canvas" : "bg-soft text-ink",
+                  )}
+                >
+                  {t.tag ?? "All"} {t.count}
+                </button>
+              ))}
+            </div>
           </div>
-          <p>© {new Date().getFullYear()} Derek Yuan. All rights reserved.</p>
-          <p className="mt-2 text-[12px]">
-            <a
-              href="https://www.derekyuan.co.uk"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline underline-offset-2 hover:text-ink-muted transition-colors"
-            >
-              derekyuan.co.uk
-            </a>
-          </p>
-        </footer>
+          <DotGrid posts={allPosts} tag={tag} active={active} onActive={setActive} />
+        </section>
+
+        {!tag && allPosts[0] && <NewestPost post={allPosts[0]} />}
+
+        <section aria-label="Posts">
+          <PostList posts={listed} tag={tag} onActive={setActive} />
+        </section>
       </main>
+
+      <footer className="flex flex-wrap justify-between gap-x-8 gap-y-2 pt-10 pb-14">
+        <span className="text-ink-muted">Derek Yuan</span>
+        <nav aria-label="Links" className="flex flex-wrap gap-x-7 gap-y-2 font-medium">
+          {LINKS.map(([name, href]) => (
+            <a
+              key={name}
+              href={href}
+              className="underline underline-offset-[5px] hover:decoration-2"
+            >
+              {name}
+            </a>
+          ))}
+        </nav>
+      </footer>
     </div>
   );
 }

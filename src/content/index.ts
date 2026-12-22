@@ -14,42 +14,27 @@ export const allPosts: LoadedPost[] = Object.entries(modules)
     return db - da;
   });
 
+/** Order of the topic buttons. Any other tag goes after these, biggest first. */
+const TOPICS = ["Politics", "Finance", "Technology", "Chess"];
+
 export function getTagCounts(): { tag: string; count: number }[] {
   const map = new Map<string, number>();
   for (const p of allPosts) {
     for (const t of p.tags) map.set(t, (map.get(t) ?? 0) + 1);
   }
+  const place = (tag: string) => (TOPICS.includes(tag) ? TOPICS.indexOf(tag) : TOPICS.length);
   return [...map.entries()]
     .map(([tag, count]) => ({ tag, count }))
-    .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
+    .sort((a, b) => place(a.tag) - place(b.tag) || b.count - a.count);
 }
 
-export function getPostsByTag(): { tag: string; posts: LoadedPost[] }[] {
-  return getTagCounts().map(({ tag }) => ({
-    tag,
-    posts: allPosts.filter((p) => p.tags.includes(tag)),
-  }));
-}
-
-/** Stable id for anchor links. */
-export function tagSlug(tag: string): string {
-  return tag.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
-}
-
-/** Deterministic accent color per tag — same tag is always the same color. */
-const ACCENTS = [
-  "sky",
-  "purple",
-  "pink",
-  "orange",
-  "teal",
-  "green",
-  "brown",
-] as const;
-export type AccentName = (typeof ACCENTS)[number];
-
-export function tagAccent(tag: string): AccentName {
-  let h = 0;
-  for (let i = 0; i < tag.length; i++) h = (h * 31 + tag.charCodeAt(i)) >>> 0;
-  return ACCENTS[h % ACCENTS.length];
+/** "12 October", with the year added for posts from an earlier year than the newest one. */
+export function formatDate(date?: string): string {
+  if (!date) return "";
+  return new Date(date).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: date.slice(0, 4) === allPosts[0]?.date?.slice(0, 4) ? undefined : "numeric",
+    timeZone: "UTC",
+  });
 }
